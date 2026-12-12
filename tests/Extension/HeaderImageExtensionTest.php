@@ -9,6 +9,7 @@ use SilverStripe\Assets\Image;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\FieldList;
+use SilverShop\HasOneField\HasOneButtonField;
 use SilverStripe\LinkField\Models\ExternalLink;
 use SilverStripe\LinkField\Models\Link;
 use SilverStripe\Versioned\Versioned;
@@ -44,6 +45,37 @@ class HeaderImageExtensionTest extends SapphireTest
 
         $this->assertInstanceOf(FieldList::class, $fields);
         $this->assertNotNull($fields->dataFieldByName('HeaderImage'));
+    }
+
+    /**
+     * The scaffolded HeaderImageID dropdown and the extension's HasOneButtonField edit the same
+     * relation, so only the button field may be in the form. FieldList has no replace() of its
+     * own, so the old replace('HeaderImageID', ...) call was a no-op and both fields showed.
+     */
+    public function testUpdateCMSFieldsReplacesTheScaffoldedHeaderImageField()
+    {
+        $fields = Injector::inst()->create(\Page::class)->getCMSFields();
+
+        $this->assertNull(
+            $fields->dataFieldByName('HeaderImageID'),
+            'The scaffolded HeaderImageID dropdown is removed.'
+        );
+
+        $field = $fields->dataFieldByName('HeaderImage');
+        $this->assertInstanceOf(HasOneButtonField::class, $field);
+
+        $count = 0;
+        foreach ($fields->getDataFields() as $field) {
+            if (in_array($field->getName(), ['HeaderImage', 'HeaderImageID'], true)) {
+                $count++;
+            }
+        }
+
+        $this->assertSame(
+            1,
+            $count,
+            'Exactly one header image field is in the CMS form.'
+        );
     }
 
     /**
