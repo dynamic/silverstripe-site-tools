@@ -2,7 +2,7 @@
 
 namespace Dynamic\SiteTools\Tests\Traits;
 
-use Dynamic\SiteTools\Test\TestOnly\Traits\TraitSubject;
+use Dynamic\SiteTools\Tests\TestOnly\Traits\TraitSubject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
@@ -17,7 +17,7 @@ use SilverStripe\Dev\SapphireTest;
  * same key/value sequences (including for an empty list) and stay lazy about starting their argument, and
  * OutputTrait still echoes - or stays silent when enable_output is off.
  *
- * The notice-capturing helper below duplicates Dynamic\SiteTools\Test\TestOnly\DeprecationNoticeCapture
+ * The notice-capturing helper below duplicates Dynamic\SiteTools\Tests\TestOnly\DeprecationNoticeCapture
  * (dynamic/silverstripe-site-tools#51); whichever of the two branches merges second should switch to that
  * shared helper.
  */

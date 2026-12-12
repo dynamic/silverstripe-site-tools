@@ -1,6 +1,6 @@
 <?php
 
-namespace Dynamic\SiteTools\Test\TestOnly\Traits;
+namespace Dynamic\SiteTools\Tests\TestOnly\Traits;
 
 use Dynamic\SiteTools\Traits\OutputTrait;
 use Dynamic\SiteTools\Traits\YieldTrait;
