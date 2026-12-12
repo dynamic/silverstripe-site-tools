@@ -18,9 +18,7 @@
         "php": "^8.3",
         "silvershop/silverstripe-hasonefield": "^5.0",
         "silverstripe/linkfield": "^5.0",
-        "silverstripe/recipe-cms": "^6",
-        "symbiote/silverstripe-gridfieldextensions": "^5",
-        "unclecheese/display-logic": "^4.0"
+        "silverstripe/recipe-cms": "^6"
     },
     "require-dev": {
         "dnadesign/silverstripe-elemental": "^6",

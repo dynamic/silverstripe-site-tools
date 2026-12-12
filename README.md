@@ -15,8 +15,6 @@ Utility extensions and form fields for building common SilverStripe site functio
 * silverstripe/recipe-cms ^6
 * silvershop/silverstripe-hasonefield ^5.0
 * silverstripe/linkfield ^5.0
-* symbiote/silverstripe-gridfieldextensions ^5
-* unclecheese/display-logic ^4.0
 
 ## Installation
 
@@ -27,8 +25,6 @@ composer require dynamic/silverstripe-site-tools
 ## Features
 
 - **HasOne Field** - Enhanced relationship field with autocomplete and selection
-- **Display Logic** - Conditional field visibility based on form data
-- **GridField Extensions** - Enhanced data grid functionality
 - **LinkField Integration** - Seamless link management across forms
 - **Common Extensions** - Utility extensions for SilverStripe models
 - **Form Utilities** - Helper classes and methods for form development
