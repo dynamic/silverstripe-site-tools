@@ -46,18 +46,17 @@ class HeaderImageExtension extends Extension
      */
     public function updateCMSFields(FieldList $fields)
     {
-        $fields->replace(
-            'HeaderImageID',
-            $header_image = HasOneButtonField::create(
+        // FieldList has no replace(), so ArrayList::replace() would be a no-op for a field
+        // name and leave the scaffolded HeaderImageID dropdown in the form next to the button.
+        $fields->removeByName('HeaderImageID');
+
+        $fields->insertBefore(
+            'Content',
+            HasOneButtonField::create(
                 $this->owner,
                 'HeaderImage',
                 ''
             )
-        );
-
-        $fields->insertBefore(
-            'Content',
-            $header_image
         );
     }
 
