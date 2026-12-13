@@ -1,6 +1,6 @@
 <?php
 
-namespace Dynamic\SiteTools\Test\TestOnly;
+namespace Dynamic\SiteTools\Tests\TestOnly;
 
 use SilverStripe\Core\Environment;
 use SilverStripe\Dev\Deprecation;

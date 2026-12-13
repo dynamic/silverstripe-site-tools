@@ -4,7 +4,6 @@ namespace Dynamic\SiteTools\Tests\Extension;
 
 use Dynamic\SiteTools\Extension\HeaderImageExtension;
 use Dynamic\SiteTools\Model\HeaderImage;
-use Dynamic\SiteTools\Tests\TestOnly\Page\TestPage;
 use SilverStripe\Assets\Image;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Core\Injector\Injector;

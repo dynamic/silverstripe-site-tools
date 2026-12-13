@@ -3,7 +3,7 @@
 namespace Dynamic\SiteTools\Tests\Extension;
 
 use Dynamic\SiteTools\Extension\PrevNextExtension;
-use Dynamic\SiteTools\Test\TestOnly\DeprecationNoticeCapture;
+use Dynamic\SiteTools\Tests\TestOnly\DeprecationNoticeCapture;
 use SilverStripe\Dev\Deprecation;
 use SilverStripe\Dev\SapphireTest;
 

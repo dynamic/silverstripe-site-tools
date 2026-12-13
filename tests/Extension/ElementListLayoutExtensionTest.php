@@ -3,7 +3,7 @@
 namespace Dynamic\SiteTools\Tests\Extension;
 
 use Dynamic\SiteTools\Extension\ElementListLayoutExtension;
-use Dynamic\SiteTools\Test\TestOnly\DeprecationNoticeCapture;
+use Dynamic\SiteTools\Tests\TestOnly\DeprecationNoticeCapture;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Forms\FieldList;
