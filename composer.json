@@ -28,8 +28,12 @@
     "prefer-stable": true,
     "autoload": {
         "psr-4": {
-            "Dynamic\\SiteTools\\": "src/",
-            "Dynamic\\SiteTools\\Test\\": "tests/"
+            "Dynamic\\SiteTools\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Dynamic\\SiteTools\\Tests\\": "tests/"
         }
     },
     "config": {

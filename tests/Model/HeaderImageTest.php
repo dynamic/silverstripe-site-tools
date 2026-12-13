@@ -1,6 +1,6 @@
 <?php
 
-namespace Dynamic\SiteTools\Test\Model;
+namespace Dynamic\SiteTools\Tests\Model;
 
 use Dynamic\SiteTools\Extension\HeaderImageExtension;
 use Dynamic\SiteTools\Model\HeaderImage;
