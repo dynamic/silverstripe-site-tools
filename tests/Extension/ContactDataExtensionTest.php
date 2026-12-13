@@ -3,7 +3,7 @@
 namespace Dynamic\SiteTools\Tests\Extension;
 
 use Dynamic\SiteTools\Extension\ContactDataExtension;
-use Dynamic\SiteTools\Test\TestOnly\Model\TestContact;
+use Dynamic\SiteTools\Tests\TestOnly\Model\TestContact;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Forms\FieldList;

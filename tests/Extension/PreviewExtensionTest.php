@@ -2,7 +2,6 @@
 
 namespace Dynamic\SiteTools\Tests\Extension;
 
-use Dynamic\SiteTools\Tests\TestOnly\Page\TestPage;
 use SilverStripe\Assets\Image;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
