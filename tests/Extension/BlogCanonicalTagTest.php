@@ -26,25 +26,40 @@ class BlogCanonicalTagTest extends SapphireTest
     public static function provideCanonicalTag(): array
     {
         return [
-            'blog, paginated' => [BlogDataExtension::class, ['start' => 10], [], 'a-page'],
+            // A paginated listing names itself, including the pagination var; page 1 has no var.
+            'blog, page 2' => [BlogDataExtension::class, ['start' => 10], [], 'a-page?start=10'],
+            'blog, page 1' => [BlogDataExtension::class, ['start' => 0], [], 'a-page'],
+            'blog, first page' => [BlogDataExtension::class, [], [], null],
             'blog, action and ID' => [
                 BlogDataExtension::class,
                 [],
                 ['Action' => 'tag', 'ID' => 'news'],
                 'a-page/tag/news',
             ],
-            'blog, action, ID and paginated' => [
+            'blog, action, ID and page 2' => [
                 BlogDataExtension::class,
                 ['start' => 10],
+                ['Action' => 'tag', 'ID' => 'news'],
+                'a-page/tag/news?start=10',
+            ],
+            'blog, action, ID and an unrelated query var' => [
+                BlogDataExtension::class,
+                ['utm_source' => 'x'],
                 ['Action' => 'tag', 'ID' => 'news'],
                 'a-page/tag/news',
             ],
             // Params as the CMS route and the blog's archive/$Year!/$Month/$Day route set them.
+            'blog, year archive' => [
+                BlogDataExtension::class,
+                [],
+                ['Action' => 'archive', 'ID' => '2026', 'Year' => '2026'],
+                'a-page/archive/2026',
+            ],
             'blog, month archive' => [
                 BlogDataExtension::class,
                 [],
                 ['Action' => 'archive', 'ID' => '2026', 'OtherID' => '05', 'Year' => '2026', 'Month' => '05'],
-                'a-page/archive/2026',
+                'a-page/archive/2026/05',
             ],
             'blog, day archive' => [
                 BlogDataExtension::class,
@@ -57,16 +72,21 @@ class BlogCanonicalTagTest extends SapphireTest
                     'Month' => '05',
                     'Day' => '02',
                 ],
-                'a-page/archive/2026',
+                'a-page/archive/2026/05/02',
+            ],
+            'blog, month archive page 2' => [
+                BlogDataExtension::class,
+                ['start' => 10],
+                ['Action' => 'archive', 'ID' => '2026', 'OtherID' => '05', 'Year' => '2026', 'Month' => '05'],
+                'a-page/archive/2026/05?start=10',
             ],
             'blog, action without ID' => [BlogDataExtension::class, [], ['Action' => 'rss'], null],
-            'blog, action without ID and paginated' => [
+            'blog, action without ID and page 2' => [
                 BlogDataExtension::class,
                 ['start' => 10],
                 ['Action' => 'rss'],
-                'a-page/rss',
+                'a-page/rss?start=10',
             ],
-            'blog, first page' => [BlogDataExtension::class, [], [], null],
             'post, paginated comments' => [BlogPostDataExtension::class, ['commentsstart12' => 10], [], 'a-page'],
             'post, first page' => [BlogPostDataExtension::class, [], [], null],
         ];
@@ -86,12 +106,14 @@ class BlogCanonicalTagTest extends SapphireTest
     {
         $tag = ['Action' => 'tag', 'ID' => 'news'];
         $comments = ['commentsstart12' => 10];
+        $page2 = ['start' => 10];
         $root = 'http://example.com/';
         $sub = 'http://example.com/sub/';
 
         return [
             'blog, domain root' => [$root, BlogDataExtension::class, [], $tag, "{$root}a-page/tag/news"],
             'blog, subdirectory' => [$sub, BlogDataExtension::class, [], $tag, "{$sub}a-page/tag/news"],
+            'blog page 2, subdirectory' => [$sub, BlogDataExtension::class, $page2, [], "{$sub}a-page?start=10"],
             'post, domain root' => [$root, BlogPostDataExtension::class, $comments, [], "{$root}a-page"],
             'post, subdirectory' => [$sub, BlogPostDataExtension::class, $comments, [], "{$sub}a-page"],
         ];
