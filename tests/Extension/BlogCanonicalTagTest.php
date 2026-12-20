@@ -30,6 +30,7 @@ class BlogCanonicalTagTest extends SapphireTest
             'blog, page 2' => [BlogDataExtension::class, ['start' => 10], [], 'a-page?start=10'],
             'blog, page 1' => [BlogDataExtension::class, ['start' => 0], [], 'a-page'],
             'blog, first page' => [BlogDataExtension::class, [], [], null],
+            'blog, non-numeric pagination var' => [BlogDataExtension::class, ['start' => ['x']], [], 'a-page'],
             'blog, action and ID' => [
                 BlogDataExtension::class,
                 [],
