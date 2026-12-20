@@ -4,6 +4,7 @@ namespace Dynamic\SiteTools\Tests\Traits;
 
 use Dynamic\SiteTools\Tests\TestOnly\Traits\TraitSubject;
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Config\Transformer\PrivateStaticTransformer;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Environment;
@@ -15,7 +16,7 @@ use SilverStripe\Dev\SapphireTest;
  *
  * Covers the 6.1.0 deprecation notices and the behaviour they wrap: YieldTrait's two methods still produce the
  * same key/value sequences (including for an empty list) and stay lazy about starting their argument, and
- * OutputTrait still echoes - or stays silent when enable_output is off.
+ * OutputTrait echoes unless enable_output is explicitly off.
  *
  * The notice-capturing helper below duplicates Dynamic\SiteTools\Tests\TestOnly\DeprecationNoticeCapture
  * (dynamic/silverstripe-site-tools#51); whichever of the two branches merges second should switch to that
@@ -192,67 +193,82 @@ class OutputYieldTraitTest extends SapphireTest
     }
 
     /**
-     * The notice wraps the method without changing what it does: with output enabled the string is still
-     * echoed, with the CLI line ending appended.
+     * Call output('hello') on $subject and return what it echoed, consuming the deprecation notice it raises.
      *
-     * enable_output is set explicitly rather than relied on from its declaration: for a TestOnly class using
-     * the trait in this module's DDEV, the echo was observed to stop happening after a flushed dev/build and to
-     * happen again with a cold config manifest, so a test that assumed the declared default of true would only
-     * pass in one of the two states. Why was not established here (dynamic/silverstripe-site-tools#55), and the
-     * observation may be specific to TestOnly classes rather than to the trait.
+     * @param TraitSubject $subject
+     * @return string
      */
-    public function testOutputStillEchoesStringWithLineEnding(): void
+    private function captureOutput(TraitSubject $subject): string
     {
-        Config::modify()->set(TraitSubject::class, 'enable_output', true);
-        $subject = new TraitSubject();
-        $this->withCapturedNotices(function () use ($subject) {
-            ob_start();
-            $subject->output('hello');
-            $output = ob_get_clean();
-            $this->assertSame('hello' . PHP_EOL, $output);
-        });
-    }
-
-    /**
-     * The enable_output config still suppresses the echo - and disabling it is a clean no-op, not an error.
-     */
-    public function testOutputDoesNotEchoWhenOutputDisabled(): void
-    {
-        Config::modify()->set(TraitSubject::class, 'enable_output', false);
-        $subject = new TraitSubject();
-        $this->withCapturedNotices(function () use ($subject) {
-            ob_start();
-            $subject->output('hello');
-            $output = ob_get_clean();
-            $this->assertSame('', $output);
-        });
-    }
-
-    /**
-     * Characterisation test: what output() echoes matches whatever enable_output currently resolves to.
-     *
-     * It does not assert a particular default, because for a TestOnly class using the trait in this module's own
-     * DDEV the echo was observed to match a declared enable_output of true with a cold SilverStripe config
-     * manifest and to stop with a warm one, immediately after a flushed dev/build. Why that happens was not
-     * established here (dynamic/silverstripe-site-tools#55 does), so the two tests above set the value
-     * explicitly and this one only pins the coupling between the resolved config and the echo - it fails if
-     * output() ever stops honouring the flag.
-     */
-    public function testOutputEchoMatchesResolvedEnableOutput(): void
-    {
-        $subject = new TraitSubject();
-        $resolved = $subject->config()->get('enable_output');
-        $output = null;
+        $output = '';
         $this->withCapturedNotices(function () use ($subject, &$output) {
             ob_start();
             $subject->output('hello');
             $output = ob_get_clean();
         });
-        if ($resolved) {
-            $this->assertSame('hello' . PHP_EOL, $output);
-        } else {
-            $this->assertSame('', $output);
-        }
+        return $output;
+    }
+
+    /**
+     * With nothing configured, output() echoes the string with the CLI line ending appended. This holds whether
+     * the config manifest was built by this test run or was already cached by a non-test process.
+     */
+    public function testOutputEchoesByDefault(): void
+    {
+        $this->assertSame('hello' . PHP_EOL, $this->captureOutput(new TraitSubject()));
+    }
+
+    /**
+     * An enable_output that resolves to null still echoes.
+     *
+     * SilverStripe caches config once for test and non-test processes, but only test processes include TestOnly
+     * classes when building it. A cache written by sake therefore has no entry for TraitSubject, and the trait's
+     * declared default is not found. Removing the key puts the config in that state whatever the cache holds.
+     */
+    public function testOutputEchoesWhenEnableOutputIsUnset(): void
+    {
+        Config::modify()->remove(TraitSubject::class, 'enable_output');
+        $this->assertNull(
+            TraitSubject::config()->get('enable_output'),
+            'Precondition failed: enable_output must be unset for this test to cover the missing-config case.'
+        );
+        $this->assertSame('hello' . PHP_EOL, $this->captureOutput(new TraitSubject()));
+    }
+
+    /**
+     * An explicit true echoes.
+     */
+    public function testOutputEchoesWhenEnableOutputIsTrue(): void
+    {
+        Config::modify()->set(TraitSubject::class, 'enable_output', true);
+        $this->assertSame('hello' . PHP_EOL, $this->captureOutput(new TraitSubject()));
+    }
+
+    /**
+     * An explicit false suppresses the echo - and disabling it is a clean no-op, not an error.
+     */
+    public function testOutputDoesNotEchoWhenOutputDisabled(): void
+    {
+        Config::modify()->set(TraitSubject::class, 'enable_output', false);
+        $this->assertSame('', $this->captureOutput(new TraitSubject()));
+    }
+
+    /**
+     * A private static of false suppresses the echo too. PHP does not let the class that uses the trait redeclare
+     * the property with another value, so the declaration has to sit on a subclass. The subclass is anonymous and
+     * so not in the class manifest; running the framework's own transformer over it loads its statics the way a
+     * manifest build would.
+     */
+    public function testOutputDoesNotEchoWhenSubclassStaticDisablesIt(): void
+    {
+        $subject = new class extends TraitSubject {
+            /**
+             * @var bool
+             */
+            private static $enable_output = false;
+        };
+        (new PrivateStaticTransformer([get_class($subject)]))->transform(Config::modify());
+        $this->assertSame('', $this->captureOutput($subject));
     }
 
     /**
