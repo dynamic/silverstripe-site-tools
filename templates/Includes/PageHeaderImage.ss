@@ -23,30 +23,4 @@
         <% end_with %>
         <div class="header__overlay"></div>
     </div>
-<% else_if $SlideShow %>
-    <div class="flexslider">
-        <ul class="slides" role="flexslider">
-            <% loop $SlideShow %>
-                <% if $Image %>
-                <li role="slide">
-                    <img src="$Image.URL" alt="$Image.Title.ATT">
-                    <% if $Headline || $Description || $SlideLink %>
-                        <div class="overlay"> </div>
-                        <div class="slide-text">
-                            <div class="container">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <% if $Headline %><h1>$Headline</h1><% end_if %>
-                                        <% if $Description %><p>$Description</p><% end_if %>
-                                        <% if $HeaderLink %><p class="mb-0"><a href="$HeaderLink.URL" class="btn btn-primary">Learn more</a></p><% end_if %>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    <% end_if %>
-                </li>
-                <% end_if %>
-            <% end_loop %>
-        </ul>
-    </div>
 <% end_if %>
