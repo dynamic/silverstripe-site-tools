@@ -75,26 +75,44 @@ class BlogCanonicalTagTest extends SapphireTest
     #[DataProvider('provideCanonicalTag')]
     public function testCanonicalTag(string $extension, array $getVars, array $params, ?string $expected): void
     {
-        SiteTree::add_extension($extension);
-
-        $request = new HTTPRequest('GET', 'a-page', $getVars);
-        $request->setRouteParams($params);
-        $request->setSession(new Session([]));
-        $controller = Controller::create();
-        $controller->setRequest($request);
-        $controller->pushCurrent();
-
-        try {
-            $metaTags = $this->createPage()->MetaTags();
-        } finally {
-            $controller->popCurrent();
-        }
-
-        preg_match_all('/<[^>]*canonical[^>]*>/', $metaTags, $matches);
         $link = Controller::join_links(Director::absoluteBaseURL(), $expected);
         $this->assertSame(
             $expected === null ? [] : [sprintf('<link rel="canonical" href="%s">', $link)],
-            $matches[0]
+            $this->renderCanonicalTags($extension, $getVars, $params)
+        );
+    }
+
+    public static function provideBaseUrl(): array
+    {
+        $tag = ['Action' => 'tag', 'ID' => 'news'];
+        $comments = ['commentsstart12' => 10];
+        $root = 'http://example.com/';
+        $sub = 'http://example.com/sub/';
+
+        return [
+            'blog, domain root' => [$root, BlogDataExtension::class, [], $tag, "{$root}a-page/tag/news"],
+            'blog, subdirectory' => [$sub, BlogDataExtension::class, [], $tag, "{$sub}a-page/tag/news"],
+            'post, domain root' => [$root, BlogPostDataExtension::class, $comments, [], "{$root}a-page"],
+            'post, subdirectory' => [$sub, BlogPostDataExtension::class, $comments, [], "{$sub}a-page"],
+        ];
+    }
+
+    /**
+     * Link() already includes the base path, so it must not be added to the canonical URL again.
+     */
+    #[DataProvider('provideBaseUrl')]
+    public function testCanonicalTagIncludesTheBasePathOnce(
+        string $baseUrl,
+        string $extension,
+        array $getVars,
+        array $params,
+        string $expected
+    ): void {
+        Director::config()->set('alternate_base_url', $baseUrl);
+
+        $this->assertSame(
+            [sprintf('<link rel="canonical" href="%s">', $expected)],
+            $this->renderCanonicalTags($extension, $getVars, $params)
         );
     }
 
@@ -130,6 +148,31 @@ class BlogCanonicalTagTest extends SapphireTest
 
         $this->assertStringContainsString('<title>A page</title>', $metaTags);
         $this->assertStringNotContainsString('canonical', $metaTags);
+    }
+
+    /**
+     * @return string[]
+     */
+    private function renderCanonicalTags(string $extension, array $getVars, array $params): array
+    {
+        SiteTree::add_extension($extension);
+
+        $request = new HTTPRequest('GET', 'a-page', $getVars);
+        $request->setRouteParams($params);
+        $request->setSession(new Session([]));
+        $controller = Controller::create();
+        $controller->setRequest($request);
+        $controller->pushCurrent();
+
+        try {
+            $metaTags = $this->createPage()->MetaTags();
+        } finally {
+            $controller->popCurrent();
+        }
+
+        preg_match_all('/<[^>]*canonical[^>]*>/', $metaTags, $matches);
+
+        return $matches[0];
     }
 
     private function createPage(): SiteTree

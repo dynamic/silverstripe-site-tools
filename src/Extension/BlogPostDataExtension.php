@@ -69,7 +69,7 @@ class BlogPostDataExtension extends Extension
         $vars = $request->getVars();
 
         if (count(preg_grep('/^commentsstart[0-9]+/', array_keys($vars)))) {
-            $link = Controller::join_links(Director::absoluteBaseURL(), $this->owner->Link());
+            $link = Director::absoluteURL($this->owner->Link());
 
             $tags['canonical'] = [
                 'tag' => 'link',

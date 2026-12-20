@@ -31,7 +31,7 @@ class BlogDataExtension extends Extension
         $var = PaginatedList::create(ArrayList::create())->getPaginationGetVar();
 
         if (($action && $id) || $request->getVar($var)) {
-            $link = Controller::join_links(Director::absoluteBaseURL(), $this->owner->Link($action), $id);
+            $link = Controller::join_links(Director::absoluteURL($this->owner->Link($action)), $id);
 
             $tags['canonical'] = [
                 'tag' => 'link',
