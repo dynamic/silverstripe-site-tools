@@ -144,23 +144,31 @@ class PrevNextExtensionTest extends SapphireTest
     }
 
     /**
-     * An unsaved page has no Sort, and no ParentID unless one was assigned. Neither case has a position to
-     * compare against, so both directions are a clean false rather than a database error.
+     * ParentID and Sort are null on an unsaved page unless they were assigned. With either one null there is no
+     * position to compare against, so both directions are a clean false rather than a database error.
      */
-    public function testPrevNextOnUnsavedPageReturnsFalse(): void
+    public function testPrevNextWithNullParentOrSortReturnsFalse(): void
     {
         $pages = $this->createSiblingPages();
 
-        $orphan = \Page::create(['Title' => 'Unsaved']);
-        $this->assertNull($orphan->ParentID);
-        $this->assertNull($orphan->Sort);
-        $this->assertFalse($orphan->PrevNext('next'));
-        $this->assertFalse($orphan->PrevNext('prev'));
+        $neither = \Page::create(['Title' => 'Neither']);
+        $this->assertNull($neither->ParentID);
+        $this->assertNull($neither->Sort);
+        $this->assertFalse($neither->PrevNext('next'));
+        $this->assertFalse($neither->PrevNext('prev'));
 
-        $child = \Page::create(['Title' => 'Unsaved child', 'ParentID' => $pages['parent']->ID]);
-        $this->assertNull($child->Sort);
-        $this->assertFalse($child->PrevNext('next'));
-        $this->assertFalse($child->PrevNext('prev'));
+        $noSort = \Page::create(['Title' => 'No sort', 'ParentID' => $pages['parent']->ID]);
+        $this->assertNull($noSort->Sort);
+        $this->assertFalse($noSort->PrevNext('next'));
+        $this->assertFalse($noSort->PrevNext('prev'));
+
+        // Root pages on either side by Sort: a null ParentID must not be treated as 0, the root level.
+        \Page::create(['Title' => 'Root before', 'ParentID' => 0, 'Sort' => 10])->write();
+        \Page::create(['Title' => 'Root after', 'ParentID' => 0, 'Sort' => 30])->write();
+        $noParent = \Page::create(['Title' => 'No parent', 'Sort' => 20]);
+        $this->assertNull($noParent->ParentID);
+        $this->assertFalse($noParent->PrevNext('next'));
+        $this->assertFalse($noParent->PrevNext('prev'));
     }
 
     /**
