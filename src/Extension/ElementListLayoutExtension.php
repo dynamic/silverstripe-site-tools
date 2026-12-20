@@ -27,7 +27,7 @@ class ElementListLayoutExtension extends Extension
      * @var array
      */
     private static $defaults = [
-        'Columns' => 12,
+        'Columns' => '12',
     ];
 
     /**
