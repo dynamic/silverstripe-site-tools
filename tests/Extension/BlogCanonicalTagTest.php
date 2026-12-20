@@ -26,11 +26,20 @@ class BlogCanonicalTagTest extends SapphireTest
     public static function provideCanonicalTag(): array
     {
         return [
-            // A paginated listing names itself, including the pagination var; page 1 has no var.
+            // A listing past page 1 names itself with its pagination var. On page 1 (start=0, negative or
+            // non-numeric) the canonical drops the var.
             'blog, page 2' => [BlogDataExtension::class, ['start' => 10], [], 'a-page?start=10'],
             'blog, page 1' => [BlogDataExtension::class, ['start' => 0], [], 'a-page'],
             'blog, first page' => [BlogDataExtension::class, [], [], null],
             'blog, non-numeric pagination var' => [BlogDataExtension::class, ['start' => ['x']], [], 'a-page'],
+            'blog, negative pagination var' => [BlogDataExtension::class, ['start' => -10], [], 'a-page'],
+            'blog, page 2 and an unrelated query var' => [
+                BlogDataExtension::class,
+                ['start' => 10, 'utm_source' => 'x'],
+                [],
+                'a-page?start=10',
+            ],
+            'blog, only an unrelated query var' => [BlogDataExtension::class, ['utm_source' => 'x'], [], null],
             'blog, action and ID' => [
                 BlogDataExtension::class,
                 [],
@@ -47,6 +56,12 @@ class BlogCanonicalTagTest extends SapphireTest
                 BlogDataExtension::class,
                 ['utm_source' => 'x'],
                 ['Action' => 'tag', 'ID' => 'news'],
+                'a-page/tag/news',
+            ],
+            'blog, tag with OtherID' => [
+                BlogDataExtension::class,
+                [],
+                ['Action' => 'tag', 'ID' => 'news', 'OtherID' => 'rss'],
                 'a-page/tag/news',
             ],
             // Params as the CMS route and the blog's archive/$Year!/$Month/$Day route set them.
