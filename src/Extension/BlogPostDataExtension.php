@@ -58,18 +58,24 @@ class BlogPostDataExtension extends Extension
     /**
      * @param $tags
      */
-    public function MetaComponents(&$tags)
+    public function updateMetaComponents(&$tags)
     {
-        $request = Controller::curr()->getRequest();
+        $controller = Controller::curr();
+        if (!$controller) {
+            return;
+        }
+
+        $request = $controller->getRequest();
         $vars = $request->getVars();
 
         if (count(preg_grep('/^commentsstart[0-9]+/', array_keys($vars)))) {
-            $link = Controller::join_links(Director::absoluteBaseURL(), $this->owner->Link());
+            $link = Director::absoluteURL($this->owner->Link());
 
             $tags['canonical'] = [
+                'tag' => 'link',
                 'attributes' => [
                     'rel' => 'canonical',
-                    'content' => $link,
+                    'href' => $link,
                 ],
             ];
         }
