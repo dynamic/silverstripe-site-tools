@@ -7,6 +7,7 @@ use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Dev\SapphireTest;
 use Dynamic\SiteTools\Extension\PreviewExtension;
+use Dynamic\SiteTools\Tests\TestOnly\Model\TestContact;
 use SilverStripe\Forms\FieldList;
 
 /**
@@ -27,7 +28,10 @@ class PreviewExtensionTest extends SapphireTest
     protected static $required_extensions = [
         \Page::class => [
             PreviewExtension::class,
-        ]
+        ],
+        TestContact::class => [
+            PreviewExtension::class,
+        ],
     ];
 
     /**
@@ -118,5 +122,34 @@ class PreviewExtensionTest extends SapphireTest
 
         $object->Abstract = 'Preview';
         $this->assertEquals($object->getPreviewAbstract(), $object->Abstract);
+    }
+
+    /**
+     * Tests that an owner with Content falls back to its first paragraph.
+     */
+    public function testGetPreviewAbstractUsesFirstParagraphOfContent()
+    {
+        $object = Injector::inst()->create(\Page::class);
+        $object->Content = '<p>First paragraph.</p><p>Second paragraph.</p>';
+        $this->assertSame('First paragraph.', strip_tags($object->getPreviewAbstract()));
+
+        $object->Abstract = 'Preview';
+        $this->assertSame('Preview', $object->getPreviewAbstract());
+
+        // AbstractFirstParagraph makes Content win over a custom Abstract
+        $object->AbstractFirstParagraph = true;
+        $this->assertSame('First paragraph.', strip_tags($object->getPreviewAbstract()));
+    }
+
+    /**
+     * Tests that an owner without a Content field has no fallback abstract.
+     */
+    public function testGetPreviewAbstractWithoutContentField()
+    {
+        $object = Injector::inst()->create(TestContact::class);
+        $this->assertFalse($object->getPreviewAbstract());
+
+        $object->Abstract = 'Preview';
+        $this->assertSame('Preview', $object->getPreviewAbstract());
     }
 }
