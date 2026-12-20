@@ -18,9 +18,14 @@ class BlogDataExtension extends Extension
     /**
      * @param $tags
      */
-    public function MetaComponents(&$tags)
+    public function updateMetaComponents(&$tags)
     {
-        $request = Controller::curr()->getRequest();
+        $controller = Controller::curr();
+        if (!$controller) {
+            return;
+        }
+
+        $request = $controller->getRequest();
         $action = $request->param('Action');
         $id = $request->param('ID');
         $var = PaginatedList::create(ArrayList::create())->getPaginationGetVar();
@@ -29,9 +34,10 @@ class BlogDataExtension extends Extension
             $link = Controller::join_links(Director::absoluteBaseURL(), $this->owner->Link($action), $id);
 
             $tags['canonical'] = [
+                'tag' => 'link',
                 'attributes' => [
                     'rel' => 'canonical',
-                    'content' => $link,
+                    'href' => $link,
                 ],
             ];
         }

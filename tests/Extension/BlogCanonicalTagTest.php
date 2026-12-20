@@ -1,0 +1,112 @@
+<?php
+
+namespace Dynamic\SiteTools\Tests\Extension;
+
+use Dynamic\SiteTools\Extension\BlogDataExtension;
+use Dynamic\SiteTools\Extension\BlogPostDataExtension;
+use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\CMS\Model\SiteTree;
+use SilverStripe\Control\Controller;
+use SilverStripe\Control\Director;
+use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Control\Session;
+use SilverStripe\Dev\SapphireTest;
+
+/**
+ * Renders the canonical tag through SiteTree::MetaTags(), so it covers the hook being called as
+ * well as the markup. SiteTree stands in for Blog and BlogPost: silverstripe/blog is not required.
+ */
+class BlogCanonicalTagTest extends SapphireTest
+{
+    /**
+     * @var bool
+     */
+    protected $usesDatabase = false;
+
+    public static function provideCanonicalTag(): array
+    {
+        return [
+            'blog, paginated' => [BlogDataExtension::class, ['start' => 10], [], 'a-page'],
+            'blog, action and ID' => [
+                BlogDataExtension::class,
+                [],
+                ['Action' => 'tag', 'ID' => 'news'],
+                'a-page/tag/news',
+            ],
+            'blog, action, ID and paginated' => [
+                BlogDataExtension::class,
+                ['start' => 10],
+                ['Action' => 'tag', 'ID' => 'news'],
+                'a-page/tag/news',
+            ],
+            'blog, first page' => [BlogDataExtension::class, [], [], null],
+            'post, paginated comments' => [BlogPostDataExtension::class, ['commentsstart12' => 10], [], 'a-page'],
+            'post, first page' => [BlogPostDataExtension::class, [], [], null],
+        ];
+    }
+
+    #[DataProvider('provideCanonicalTag')]
+    public function testCanonicalTag(string $extension, array $getVars, array $params, ?string $expected): void
+    {
+        SiteTree::add_extension($extension);
+
+        $request = new HTTPRequest('GET', 'a-page', $getVars);
+        $request->setRouteParams($params);
+        $request->setSession(new Session([]));
+        $controller = Controller::create();
+        $controller->setRequest($request);
+        $controller->pushCurrent();
+
+        try {
+            $metaTags = $this->createPage()->MetaTags();
+        } finally {
+            $controller->popCurrent();
+        }
+
+        preg_match_all('/<[^>]*canonical[^>]*>/', $metaTags, $matches);
+        $link = Controller::join_links(Director::absoluteBaseURL(), $expected);
+        $this->assertSame(
+            $expected === null ? [] : [sprintf('<link rel="canonical" href="%s">', $link)],
+            $matches[0]
+        );
+    }
+
+    public static function provideExtensions(): array
+    {
+        return [
+            [BlogDataExtension::class],
+            [BlogPostDataExtension::class],
+        ];
+    }
+
+    /**
+     * Tasks and queued jobs can render a page's meta tags with no controller on the stack.
+     */
+    #[DataProvider('provideExtensions')]
+    public function testMetaTagsRenderWithoutACurrentController(string $extension): void
+    {
+        SiteTree::add_extension($extension);
+
+        $stack = [];
+        while ($controller = Controller::curr()) {
+            $controller->popCurrent();
+            array_unshift($stack, $controller);
+        }
+
+        try {
+            $metaTags = $this->createPage()->MetaTags();
+        } finally {
+            foreach ($stack as $controller) {
+                $controller->pushCurrent();
+            }
+        }
+
+        $this->assertStringContainsString('<title>A page</title>', $metaTags);
+        $this->assertStringNotContainsString('canonical', $metaTags);
+    }
+
+    private function createPage(): SiteTree
+    {
+        return SiteTree::create(['Title' => 'A page', 'URLSegment' => 'a-page']);
+    }
+}
