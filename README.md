@@ -35,10 +35,10 @@ The module does not apply any of its extensions. Add the ones you need in your p
 | [`HeaderImageExtension`](#header-images) | Page classes | A header image, inherited from parent pages |
 | [`PreviewExtension`](#previews) | Pages or DataObjects | A title, abstract and image for listings |
 | [`ContactDataExtension`](#contact-details) | Any DataObject | Phone, fax and email fields |
-| [`BlogDataExtension`](#blog) | `Blog` | Canonical metadata for filtered and paginated listings |
-| [`BlogPostDataExtension`](#blog) | `BlogPost` | A subtitle, related posts and canonical metadata |
+| [`BlogDataExtension`](#blog) | `Blog` | A `canonical` meta component for filtered and paginated listings |
+| [`BlogPostDataExtension`](#blog) | `BlogPost` | A subtitle, related posts and a `canonical` meta component |
 | [`ReviewContentDataExtension`](#review-content) | `SiteConfig` | A switch for placeholder content |
-| [`DataobjectPermissionExtension`](#open-permissions) | Any DataObject | Permission for everyone |
+| [`DataobjectPermissionExtension`](#open-permissions) | Any DataObject | View, create, edit and delete access for everyone, including visitors |
 
 All extensions are in the `Dynamic\SiteTools\Extension` namespace.
 
@@ -50,7 +50,7 @@ Page:
     - Dynamic\SiteTools\Extension\HeaderImageExtension
 ```
 
-The extension adds a `HeaderImage` relation to the page and a button in the CMS to create, link or edit it. A `Dynamic\SiteTools\Model\HeaderImage` has a title, content, a link and an image (jpg, jpeg, gif or png).
+The extension adds a `HeaderImage` relation to the page and a button in the CMS to create one, select an existing one, or edit it. A `Dynamic\SiteTools\Model\HeaderImage` has a title, content, a link and an image (jpg, jpeg, gif or png). Header images are not versioned: saving one updates every published page that shows it, without publishing the page.
 
 `$PageHeaderImage` returns the page's own header image, or the one from its nearest ancestor that has one. The module includes a template that renders it:
 
@@ -84,7 +84,7 @@ The extension adds `PreviewTitle`, `Abstract` and `PreviewImage`, grouped under 
 | `$PreviewAbstract` | `Abstract` | First paragraph of `Content` |
 | `$PreviewThumb` | `PreviewImage` | The record's `Image` relation, if it has one |
 
-Both config keys are optional and are set on the class that has the extension. They change the label and description of the image field. If `preview_thumbnail_field_description` is not set, the description comes from `customThumbnailTitle`, then from a built-in default.
+Both config keys are optional and are set on the class that has the extension. They change the label and description of the image field. If `preview_thumbnail_field_description` is not set, the description comes from the `customThumbnailTitle` config key, then from a built-in default.
 
 To change the preview fields, define `updatePreviewFields(FieldList $fields)` on the class and return the field list.
 
@@ -118,7 +118,7 @@ SilverStripe\Blog\Model\BlogPost:
 
 * adds a `SubTitle` field, removes the custom summary field, and places the featured image field before the content, with uploads going to `Uploads/Blog`
 * provides `$RelatedPosts`, the other posts in the same blog
-* provides `$FirstContent`, the HTML of the first content block if the post uses [Elemental](https://github.com/silverstripe/silverstripe-elemental), otherwise the post's `Content`
+* provides `$FirstContent`: the HTML of the first content block if the post uses [Elemental](https://github.com/silverstripe/silverstripe-elemental) (empty if it has none), or the post's `Content` if it does not use Elemental
 * adds a `canonical` entry pointing to the post when its comments, from `silverstripe/comments`, are paginated
 
 ### Review content
@@ -143,7 +143,7 @@ The extension returns `true` for `canView`, `canCreate`, `canEdit` and `canDelet
 
 ## Deprecated
 
-These are deprecated as of 6.1.0 and removed in 7.0.0, with no replacement:
+These are deprecated as of 6.1.0 and will be removed in 7.0.0, with no replacement:
 
 * `Dynamic\SiteTools\Extension\ElementListLayoutExtension`
 * `Dynamic\SiteTools\Extension\PrevNextExtension`
