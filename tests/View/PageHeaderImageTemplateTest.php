@@ -7,6 +7,8 @@ use Dynamic\SiteTools\Extension\ReviewContentDataExtension;
 use Dynamic\SiteTools\Model\HeaderImage;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\LinkField\Models\ExternalLink;
+use SilverStripe\Model\ArrayData;
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\SiteConfig\SiteConfig;
 
 /**
@@ -163,5 +165,29 @@ class PageHeaderImageTemplateTest extends SapphireTest
         $output = $this->renderHeader($headerless);
         $this->assertStringNotContainsString('<a href=', $output);
         $this->assertStringContainsString('No call to action', $output);
+    }
+
+    /**
+     * The include only renders a header image. A SlideShow supplied by the page is ignored, so a
+     * page without a header image renders no markup at all.
+     */
+    public function testSlideShowIsNotRendered(): void
+    {
+        $page = \Page::create(['Title' => 'Landing page']);
+        $page->write();
+
+        $this->assertNull($page->getPageHeaderImage(), 'The page has no header image.');
+
+        $output = $page->renderWith('Includes/PageHeaderImage', [
+            'SlideShow' => ArrayList::create([
+                ArrayData::create([
+                    'Image' => ArrayData::create(['URL' => '/slide.jpg', 'Title' => 'Slide']),
+                    'Headline' => 'Slide headline',
+                ]),
+            ]),
+        ]);
+
+        $this->assertStringNotContainsString('flexslider', $output, 'No slider markup is rendered.');
+        $this->assertSame('', trim($output), 'Nothing is rendered without a header image.');
     }
 }
