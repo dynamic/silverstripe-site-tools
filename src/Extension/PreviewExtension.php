@@ -150,7 +150,7 @@ class PreviewExtension extends Extension
         ) {
             $content = $this->owner->obj('Content');
 
-            return $content->FirstParagraph();
+            return $content ? $content->FirstParagraph() : false;
         }
 
         return false;
