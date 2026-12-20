@@ -39,6 +39,33 @@ class BlogCanonicalTagTest extends SapphireTest
                 ['Action' => 'tag', 'ID' => 'news'],
                 'a-page/tag/news',
             ],
+            // Params as the CMS route and the blog's archive/$Year!/$Month/$Day route set them.
+            'blog, month archive' => [
+                BlogDataExtension::class,
+                [],
+                ['Action' => 'archive', 'ID' => '2026', 'OtherID' => '05', 'Year' => '2026', 'Month' => '05'],
+                'a-page/archive/2026',
+            ],
+            'blog, day archive' => [
+                BlogDataExtension::class,
+                [],
+                [
+                    'Action' => 'archive',
+                    'ID' => '2026',
+                    'OtherID' => '05',
+                    'Year' => '2026',
+                    'Month' => '05',
+                    'Day' => '02',
+                ],
+                'a-page/archive/2026',
+            ],
+            'blog, action without ID' => [BlogDataExtension::class, [], ['Action' => 'rss'], null],
+            'blog, action without ID and paginated' => [
+                BlogDataExtension::class,
+                ['start' => 10],
+                ['Action' => 'rss'],
+                'a-page/rss',
+            ],
             'blog, first page' => [BlogDataExtension::class, [], [], null],
             'post, paginated comments' => [BlogPostDataExtension::class, ['commentsstart12' => 10], [], 'a-page'],
             'post, first page' => [BlogPostDataExtension::class, [], [], null],

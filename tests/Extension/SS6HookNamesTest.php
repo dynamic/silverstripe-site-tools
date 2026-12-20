@@ -68,8 +68,8 @@ class SS6HookNamesTest extends SapphireTest
     }
 
     /**
-     * The guard passes on an empty list, so prove the scan finds the extensions. The blog
-     * extensions refer to silverstripe/blog classes, which this module does not require.
+     * The guard passes on an empty list, so prove the scan finds the extensions.
+     * BlogPostDataExtension refers to a silverstripe/blog class, which this module does not require.
      */
     public function testScanCoversTheBlogExtensions(): void
     {
