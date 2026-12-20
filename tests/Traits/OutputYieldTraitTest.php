@@ -219,6 +219,16 @@ class OutputYieldTraitTest extends SapphireTest
     }
 
     /**
+     * The trait declares a default of true. The static is read through the framework's transformer so that the
+     * null fallback in output() cannot hide a changed default when the cached config has no entry for the class.
+     */
+    public function testEnableOutputIsDeclaredTrue(): void
+    {
+        (new PrivateStaticTransformer([TraitSubject::class]))->transform(Config::modify());
+        $this->assertTrue(TraitSubject::config()->get('enable_output'));
+    }
+
+    /**
      * An enable_output that resolves to null still echoes.
      *
      * SilverStripe caches config once for test and non-test processes, but only test processes include TestOnly
@@ -256,8 +266,8 @@ class OutputYieldTraitTest extends SapphireTest
     /**
      * A private static of false suppresses the echo too. PHP does not let the class that uses the trait redeclare
      * the property with another value, so the declaration has to sit on a subclass. The subclass is anonymous and
-     * so not in the class manifest; running the framework's own transformer over it loads its statics the way a
-     * manifest build would.
+     * so not in the class manifest; the framework's own transformer is run over it to read its statics into
+     * config.
      */
     public function testOutputDoesNotEchoWhenSubclassStaticDisablesIt(): void
     {

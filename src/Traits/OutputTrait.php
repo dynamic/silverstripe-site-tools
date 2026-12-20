@@ -69,8 +69,8 @@ trait OutputTrait
             Deprecation::SCOPE_GLOBAL
         );
 
-        // Null means the config has no entry for this class, not that output was turned off: a class missing from
-        // the manifest the config was cached from (a TestOnly class, for one) loses the default declared above.
+        // Null is not treated as off: a class missing from the manifest the config was cached from (a TestOnly
+        // class, for one) loses the default declared above. Only an explicit false silences the echo.
         if ($this->config()->get('enable_output') ?? true) {
             echo $string . $this->getLineEnding();
         }
