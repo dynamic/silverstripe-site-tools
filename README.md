@@ -36,7 +36,7 @@ The module does not apply any of its extensions. Add the ones you need in your p
 | [`PreviewExtension`](#previews) | Pages or DataObjects | A title, abstract and image for listings |
 | [`ContactDataExtension`](#contact-details) | Any DataObject | Phone, fax and email fields |
 | [`BlogDataExtension`](#blog) | `Blog` | Canonical links for filtered, archive and paginated listings |
-| [`BlogPostDataExtension`](#blog) | `BlogPost` | A subtitle, related posts and a canonical link on comment pages |
+| [`BlogPostDataExtension`](#blog) | `BlogPost` | A subtitle, related posts and a canonical link on paginated comment pages |
 | [`ReviewContentDataExtension`](#review-content) | `SiteConfig` | A switch for placeholder content |
 | [`DataobjectPermissionExtension`](#open-permissions) | Any DataObject | View, create, edit and delete access for everyone, including visitors |
 
@@ -112,20 +112,20 @@ SilverStripe\Blog\Model\BlogPost:
     - Dynamic\SiteTools\Extension\BlogPostDataExtension
 ```
 
-`BlogDataExtension` adds a `<link rel="canonical">` tag to a filtered listing, such as a tag, category or date archive, and to any listing with a `start` pagination parameter. The tag names the listing's own URL:
+`BlogDataExtension` adds a `<link rel="canonical">` tag to a filtered listing, such as a tag, category, author profile or date archive, and to any listing with a `start` pagination parameter. The tag names the listing's own URL:
 
 * a date archive keeps its year, month and day
 * a page after the first keeps `?start=N`, and the first page uses the URL without it
 * other query parameters are left out
 
-The blog's main listing with no query string gets no tag.
+The blog's main listing gets no tag unless the URL has a `start` parameter.
 
 `BlogPostDataExtension`:
 
 * adds a `SubTitle` field, removes the custom summary field, and places the featured image field before the content, with uploads going to `Uploads/Blog`
 * provides `$RelatedPosts`, the other posts in the same blog
 * provides `$FirstContent`: the HTML of the first content block if the post uses [Elemental](https://github.com/silverstripe/silverstripe-elemental) (empty if it has none), or the post's `Content` if it does not use Elemental
-* adds a `<link rel="canonical">` tag with the post's URL when its comments, from `silverstripe/comments`, are paginated
+* adds a `<link rel="canonical">` tag with the post's URL when the URL has a comment pagination parameter (`commentsstartN`, from `silverstripe/comments`)
 
 ### Review content
 
