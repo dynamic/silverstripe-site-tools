@@ -109,6 +109,61 @@ class PrevNextExtensionTest extends SapphireTest
     }
 
     /**
+     * With several siblings on one side, the nearest by Sort wins in both directions.
+     */
+    public function testPrevNextReturnsNearestSibling(): void
+    {
+        $pages = $this->createSiblingPages();
+        $third = \Page::create(['Title' => 'Third', 'ParentID' => $pages['parent']->ID, 'Sort' => 3]);
+        $third->write();
+        $this->assertSame($pages['last']->ID, $pages['first']->PrevNext('next')->ID);
+        $this->assertSame($pages['last']->ID, $third->PrevNext('prev')->ID);
+    }
+
+    /**
+     * Only pages in the same section count, even when a page under another parent is closer by Sort.
+     */
+    public function testPrevNextExcludesPagesUnderAnotherParent(): void
+    {
+        $section = \Page::create(['Title' => 'Section']);
+        $section->write();
+        $other = \Page::create(['Title' => 'Other section']);
+        $other->write();
+        $first = \Page::create(['Title' => 'First', 'ParentID' => $section->ID, 'Sort' => 2]);
+        $first->write();
+        $last = \Page::create(['Title' => 'Last', 'ParentID' => $section->ID, 'Sort' => 5]);
+        $last->write();
+        foreach ([1, 3, 4, 6] as $sort) {
+            \Page::create(['Title' => "Other $sort", 'ParentID' => $other->ID, 'Sort' => $sort])->write();
+        }
+
+        $this->assertSame($last->ID, $first->PrevNext('next')->ID);
+        $this->assertSame($first->ID, $last->PrevNext('prev')->ID);
+        $this->assertFalse($first->PrevNext('prev'));
+        $this->assertFalse($last->PrevNext('next'));
+    }
+
+    /**
+     * An unsaved page has no Sort, and no ParentID unless one was assigned. Neither case has a position to
+     * compare against, so both directions are a clean false rather than a database error.
+     */
+    public function testPrevNextOnUnsavedPageReturnsFalse(): void
+    {
+        $pages = $this->createSiblingPages();
+
+        $orphan = \Page::create(['Title' => 'Unsaved']);
+        $this->assertNull($orphan->ParentID);
+        $this->assertNull($orphan->Sort);
+        $this->assertFalse($orphan->PrevNext('next'));
+        $this->assertFalse($orphan->PrevNext('prev'));
+
+        $child = \Page::create(['Title' => 'Unsaved child', 'ParentID' => $pages['parent']->ID]);
+        $this->assertNull($child->Sort);
+        $this->assertFalse($child->PrevNext('next'));
+        $this->assertFalse($child->PrevNext('prev'));
+    }
+
+    /**
      * Pins why assertDeprecationNoticeRaised() matches notices by message instead of counting the whole captured
      * list: withCapturedNotices() flushes Deprecation's entire buffer, and that buffer is process-wide, so a
      * notice some earlier code in the same run had already buffered arrives in the list too. A bare count of the
