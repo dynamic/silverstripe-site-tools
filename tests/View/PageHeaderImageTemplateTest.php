@@ -168,8 +168,8 @@ class PageHeaderImageTemplateTest extends SapphireTest
     }
 
     /**
-     * The include only renders a header image. A SlideShow supplied by the page is ignored, so a
-     * page without a header image renders no markup at all.
+     * The include only renders a header image. A SlideShow in the template scope is ignored, so a
+     * page with no header image, its own or inherited, renders no markup at all.
      */
     public function testSlideShowIsNotRendered(): void
     {
