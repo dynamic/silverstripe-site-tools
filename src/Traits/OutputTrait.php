@@ -70,7 +70,7 @@ trait OutputTrait
         );
 
         // Null is not treated as off: a class missing from the manifest the config was cached from (a TestOnly
-        // class, for one) loses the default declared above. Only an explicit false silences the echo.
+        // class, for one) loses the default declared above. An explicit false still silences the echo.
         if ($this->config()->get('enable_output') ?? true) {
             echo $string . $this->getLineEnding();
         }
