@@ -34,18 +34,18 @@ class PrevNextExtension extends Extension
 
         switch ($mode) {
             case "next":
-                $filter = "ParentID = (" . $this->owner->ParentID . ") AND Sort > (" . $this->owner->Sort . ")";
+                $filter = ['ParentID' => $this->owner->ParentID, 'Sort:GreaterThan' => $this->owner->Sort];
                 $sort = "Sort ASC";
                 break;
             case "prev":
-                $filter = "ParentID = (" . $this->owner->ParentID . ") AND Sort < (" . $this->owner->Sort . ")";
+                $filter = ['ParentID' => $this->owner->ParentID, 'Sort:LessThan' => $this->owner->Sort];
                 $sort = "Sort DESC";
                 break;
             default:
                 return false;
         }
 
-        if ($page = SiteTree::get()->where($filter)->sort($sort)->first()) {
+        if ($page = SiteTree::get()->filter($filter)->sort($sort)->first()) {
             return $page;
         }
         return false;
